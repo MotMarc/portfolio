@@ -1,4 +1,4 @@
-/* Project coordinates stay anchored to the axes while the wireframe moves. */
+/* Project links share the canvas projection; labels remain upright. */
 .hero-orbit {
   aspect-ratio: auto;
   isolation: isolate;
@@ -15,6 +15,12 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+.orbital-plot canvas {
+  /* Leave drawing room for the enlarged, rotated scroll silhouette. */
+  inset: -16%;
+  width: 132%;
+  height: 132%;
 }
 .orbital-axes {
   overflow: visible;
@@ -44,8 +50,8 @@
 .axis-left { left: 1%; }
 .axis-right { right: 1%; text-align: right; }
 .orbital-points { list-style: none; margin: 0; padding: 0; }
-.orbital-points li { position: absolute; z-index: 2; transform: translate(-50%, -50%); }
-.orbital-points li:has(.is-active), .orbital-points li:focus-within { z-index: 3; }
+.orbital-points li { position: absolute; z-index: var(--point-layer, 2); transform: translate(-50%, -50%); }
+.orbital-points li:has(.is-active), .orbital-points li:focus-within { z-index: 10; }
 .orbital-point {
   position: relative;
   display: grid;
@@ -114,9 +120,6 @@
   .motion-enabled .hero-orbit {
     transform: translate3d(calc(var(--hero-progress) * -3vw), calc(var(--hero-progress) * -20px), 0);
   }
-  .motion-enabled .orbital-plot canvas {
-    transform: rotate(calc(var(--hero-progress) * -42deg)) scale(calc(1 + var(--hero-progress) * 0.48));
-  }
   /* Reserve room for the readout inside a pinned laptop introduction. */
   @media (max-height: 950px) { .hero-orbit { max-width: min(100%, 54vh); } }
 }
@@ -127,9 +130,6 @@
 @media (max-width: 800px) {
   .hero-orbit { width: min(100%, 480px); }
   .motion-enabled .hero-orbit { transform: none; }
-  .motion-enabled .orbital-plot canvas {
-    transform: rotate(calc(var(--hero-progress) * -38deg)) scale(calc(1 + var(--hero-progress) * 0.16));
-  }
   .orbital-axis-label { font-size: 10px; }
 }
 @media (max-width: 500px) {

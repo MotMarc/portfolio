@@ -1,5 +1,7 @@
 # Interactive project map
 
+**Motion update:** the subsequent user request replaces the fixed-point behaviour described in this original review. Points are now attached to wireframe curves and share the canvas projection throughout rotation and scrolling. See [Skills and sphere review](skills-and-sphere-review.md) for the current implementation and verification.
+
 The hero now maps all ten projects onto the existing sphere. Horizontal labels are Software engineering and AI & automation; vertical labels are Product & experience and Cybersecurity. Positions describe project focus qualitatively and do not claim measured scores. Numbering follows the project list, with GAP first and Stride second.
 
 The map's points are native links with accessible project names, 40–44px targets, visible keyboard focus, and a name/category readout. Activating a point selects the corresponding project, scrolls to its browser, and moves keyboard focus to its panel. Project hashes support refresh, direct links, modified clicks, and Back/Forward. Mobile navigation lands at the Work heading so it is not clipped by the fixed header.

@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { isMotionReduced, subscribeToMotion } from "../motionPreference";
 import { projects } from "../projects";
 import type { OpenProject } from "../hooks/useProjectNavigation";
+import { anchorProject, initialOrbitPose, projectOrbit } from "../orbitalGeometry";
 
 const sphereRadius = 34;
+const projectAnchors = projects.map(({ map }) => anchorProject(map.x, map.y));
 
 export default function OrbitalSphere({ selectedProject, onOpenProject }: {
   selectedProject: number;
@@ -12,11 +14,35 @@ export default function OrbitalSphere({ selectedProject, onOpenProject }: {
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const plotRef = useRef<HTMLDivElement>(null);
+  const pointRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const projectionRef = useRef<SVGPathElement>(null);
+  const activeIndexRef = useRef(selectedProject);
+  const holdMotionRef = useRef(false);
+  const redrawRef = useRef<(() => void) | null>(null);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const activeIndex = previewIndex ?? selectedProject;
   const activeProject = projects[activeIndex];
-  const activeX = 50 + activeProject.map.x * sphereRadius;
-  const activeY = 50 - activeProject.map.y * sphereRadius;
+
+  function projectAtPointer(clientX: number, clientY: number, fallback: number) {
+    let nearest = fallback;
+    let distance = Infinity;
+    pointRefs.current.forEach((element, index) => {
+      if (!element) return;
+      const bounds = element.getBoundingClientRect();
+      const candidate = (clientX - bounds.left - bounds.width / 2) ** 2 +
+        (clientY - bounds.top - bounds.height / 2) ** 2;
+      if (candidate < distance) {
+        nearest = index;
+        distance = candidate;
+      }
+    });
+    return nearest;
+  }
+
+  useLayoutEffect(() => {
+    activeIndexRef.current = activeIndex;
+    redrawRef.current?.();
+  }, [activeIndex]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -26,6 +52,7 @@ export default function OrbitalSphere({ selectedProject, onOpenProject }: {
     const reduced = { matches: isMotionReduced() };
     let width = 0,
       height = 0,
+      plotSize = 0,
       frame = 0,
       lastTime = 0,
       angle = 0.35;
@@ -41,55 +68,57 @@ export default function OrbitalSphere({ selectedProject, onOpenProject }: {
       const delta = lastTime ? Math.min(time - lastTime, 40) : 16;
       lastTime = time;
       const easing = reduced.matches ? 1 : 1 - Math.exp(-delta * 0.012);
-      if (!reduced.matches) angle += delta * 0.00007;
-      tiltX += ((reduced.matches ? 0 : pointerX) - tiltX) * easing;
-      tiltY += ((reduced.matches ? 0 : pointerY) - tiltY) * easing;
+      const held = holdMotionRef.current;
+      if (!reduced.matches && !held) angle += delta * 0.00007;
+      if (!held || reduced.matches) {
+        tiltX += ((reduced.matches ? 0 : pointerX) - tiltX) * easing;
+        tiltY += ((reduced.matches ? 0 : pointerY) - tiltY) * easing;
+      }
       const scrollTarget = Number(document.documentElement.style.getPropertyValue("--hero-progress")) || 0;
       progress += ((reduced.matches ? 0 : scrollTarget) - progress) * easing;
 
-      const radius = Math.min(width, height) * sphereRadius / 100;
+      const radius = plotSize * sphereRadius / 100;
       const cx = width / 2,
         cy = height / 2;
-      const azimuth = angle + tiltX * 0.42 + progress * 0.95;
-      const elevation = 0.32 + tiltY * 0.3 + progress * 0.22;
-      const morph = progress;
+      const desktop = window.innerWidth > 800;
+      const pose = {
+        azimuth: angle + tiltX * 0.42 + progress * 0.95,
+        elevation: 0.32 + tiltY * 0.3 + progress * 0.22,
+        morph: progress,
+        rotation: progress * (desktop ? -42 : -38) * Math.PI / 180,
+        scale: 1 + progress * (desktop ? 0.48 : 0.16),
+      };
       context.clearRect(0, 0, width, height);
       context.strokeStyle = color;
       context.lineWidth = 1;
-
-      const project = (t: number, ring: number) => {
-        const orientation = (ring * Math.PI) / 8;
-        const twist = ring * 0.81;
-        const baseX = Math.cos(t),
-          baseY = Math.sin(t) * Math.cos(orientation);
-        const x = baseX * Math.cos(twist) - baseY * Math.sin(twist);
-        const y = baseX * Math.sin(twist) + baseY * Math.cos(twist);
-        const z = Math.sin(t) * Math.sin(orientation);
-        const rx = x * Math.cos(azimuth) + z * Math.sin(azimuth);
-        const rz = -x * Math.sin(azimuth) + z * Math.cos(azimuth);
-        const ry = y * Math.cos(elevation) - rz * Math.sin(elevation);
-        const ribbonX = Math.cos(t) * 1.06;
-        const ribbonY =
-          Math.sin(t * 2 + ring * 0.18) * 0.35 + (ring - 3.5) * 0.075;
-        return [
-          cx + (rx * (1 - morph) + ribbonX * morph) * radius,
-          cy + (ry * (1 - morph) + ribbonY * morph) * radius,
-        ];
-      };
 
       for (let ring = 0; ring < 8; ring++) {
         context.globalAlpha = ring % 3 === 0 ? 0.2 : 0.55;
         context.setLineDash(ring === 2 ? [2, 5] : []);
         context.beginPath();
         for (let step = 0; step <= 160; step++) {
-          const [x, y] = project((step / 160) * Math.PI * 2, ring);
-          if (step === 0) context.moveTo(x, y);
-          else context.lineTo(x, y);
+          const point = projectOrbit({ angle: step / 160 * Math.PI * 2, ring }, pose);
+          if (step === 0) context.moveTo(cx + point.x * radius, cy + point.y * radius);
+          else context.lineTo(cx + point.x * radius, cy + point.y * radius);
         }
         context.stroke();
       }
       context.setLineDash([]);
       context.globalAlpha = 1;
+      projectAnchors.forEach((anchor, index) => {
+        const point = projectOrbit(anchor, pose);
+        const x = 50 + point.x * sphereRadius;
+        const y = 50 + point.y * sphereRadius;
+        const element = pointRefs.current[index];
+        if (element) {
+          element.style.left = `${x}%`;
+          element.style.top = `${y}%`;
+          element.style.setProperty("--point-layer", String(2 + Math.round((point.depth + 1) * 3)));
+        }
+        if (index === activeIndexRef.current) {
+          projectionRef.current?.setAttribute("d", `M50 ${y}H${x}V50`);
+        }
+      });
       if (!reduced.matches && visible && !document.hidden)
         frame = requestAnimationFrame(draw);
     };
@@ -101,6 +130,7 @@ export default function OrbitalSphere({ selectedProject, onOpenProject }: {
     const resize = () => {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
+      plotSize = Math.min(plot.clientWidth, plot.clientHeight);
       const ratio = Math.min(Math.max(devicePixelRatio || 1, 2), 3);
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
@@ -116,6 +146,7 @@ export default function OrbitalSphere({ selectedProject, onOpenProject }: {
     const pointerLeave = () => {
       pointerX = pointerY = 0;
     };
+    redrawRef.current = restart;
     const resizeObserver = new ResizeObserver(resize);
     const viewObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -136,10 +167,15 @@ export default function OrbitalSphere({ selectedProject, onOpenProject }: {
     document.addEventListener("visibilitychange", restart);
     const unsubscribeMotion = subscribeToMotion(() => {
       reduced.matches = isMotionReduced();
+      if (reduced.matches) {
+        angle = initialOrbitPose.azimuth;
+        tiltX = tiltY = progress = 0;
+      }
       restart();
     });
     return () => {
       cancelAnimationFrame(frame);
+      redrawRef.current = null;
       resizeObserver.disconnect();
       viewObserver.disconnect();
       themeObserver.disconnect();
@@ -156,22 +192,38 @@ export default function OrbitalSphere({ selectedProject, onOpenProject }: {
       aria-label="Project map"
       aria-describedby="project-map-description"
       onPointerLeave={(event) => {
-        if (!event.currentTarget.contains(document.activeElement)) setPreviewIndex(null);
+        if (!event.currentTarget.contains(document.activeElement)) {
+          setPreviewIndex(null);
+          holdMotionRef.current = false;
+        }
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPreviewIndex(null);
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setPreviewIndex(null);
+          holdMotionRef.current = false;
+        }
       }}
     >
       <p id="project-map-description" className="visually-hidden">
-        Ten projects positioned by their focus. The horizontal axis runs from
+        Ten projects attached to the rotating sphere. Their initial positions
+        reflect their focus. The horizontal axis runs from
         software engineering to AI and automation; the vertical axis runs from
         product and experience to cybersecurity. Each point opens its project.
       </p>
-      <div className="orbital-plot" ref={plotRef}>
+      <div
+        className="orbital-plot"
+        ref={plotRef}
+        onPointerMove={(event) => {
+          if (event.pointerType !== "touch" && (event.target as Element).closest(".orbital-point")) {
+            setPreviewIndex(projectAtPointer(event.clientX, event.clientY, activeIndex));
+            holdMotionRef.current = true;
+          }
+        }}
+      >
         <svg className="orbital-axes" viewBox="0 0 100 100" aria-hidden="true">
           <path className="orbital-axis-line" d="M5 50H95 M50 5V95" />
           <path className="orbital-axis-ends" d="M4 50H6 M5 49V51 M94 50H96 M95 49V51 M49 5H51 M50 4V6 M49 95H51 M50 94V96" />
-          <path className="orbital-projection" d={`M50 ${activeY}H${activeX}V50`} />
+          <path ref={projectionRef} className="orbital-projection" />
         </svg>
         <canvas ref={canvasRef} aria-hidden="true" />
         <div className="orbital-axis-label axis-top mono" aria-hidden="true">Cybersecurity</div>
@@ -179,21 +231,51 @@ export default function OrbitalSphere({ selectedProject, onOpenProject }: {
         <div className="orbital-axis-label axis-left mono" aria-hidden="true">Software<br />engineering</div>
         <div className="orbital-axis-label axis-right mono" aria-hidden="true">AI &<br />automation</div>
         <ol className="orbital-points">
-          {projects.map((project, index) => (
-            <li key={project.id} style={{ left: `${50 + project.map.x * sphereRadius}%`, top: `${50 - project.map.y * sphereRadius}%` }}>
-              <a
-                className={`orbital-point${activeIndex === index ? " is-active" : ""}`}
-                href={`#project-panel-${project.id}`}
-                aria-label={`Open project ${String(index + 1).padStart(2, "0")}: ${project.title}. ${project.category}.`}
-                onPointerEnter={(event) => { if (event.pointerType !== "touch") setPreviewIndex(index); }}
-                onFocus={() => setPreviewIndex(index)}
-                onClick={(event) => onOpenProject(event, index)}
+          {projects.map((project, index) => {
+            const initialPoint = projectOrbit(projectAnchors[index], initialOrbitPose);
+            return (
+              <li
+                key={project.id}
+                ref={(element) => { pointRefs.current[index] = element; }}
+                style={{ left: `${50 + initialPoint.x * sphereRadius}%`, top: `${50 + initialPoint.y * sphereRadius}%` }}
               >
-                <span className="orbital-point-dot" aria-hidden="true" />
-                <span className="orbital-point-number mono" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              </a>
-            </li>
-          ))}
+                <a
+                  className={`orbital-point${activeIndex === index ? " is-active" : ""}`}
+                  href={`#project-panel-${project.id}`}
+                  aria-label={`Open project ${String(index + 1).padStart(2, "0")}: ${project.title}. ${project.category}.`}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType !== "touch") {
+                      setPreviewIndex(projectAtPointer(event.clientX, event.clientY, index));
+                      holdMotionRef.current = true;
+                    }
+                  }}
+                  onPointerLeave={(event) => {
+                    if (!event.currentTarget.contains(document.activeElement)) holdMotionRef.current = false;
+                  }}
+                  onPointerDown={(event) => {
+                    holdMotionRef.current = true;
+                    setPreviewIndex(projectAtPointer(event.clientX, event.clientY, index));
+                  }}
+                  onPointerCancel={() => { holdMotionRef.current = false; }}
+                  onFocus={() => {
+                    setPreviewIndex(index);
+                    holdMotionRef.current = true;
+                  }}
+                  onClick={(event) => {
+                    // Touch targets may overlap as the sphere turns. Resolve the
+                    // nearest visible marker; keyboard activation keeps link identity.
+                    const target = event.detail === 0
+                      ? index
+                      : projectAtPointer(event.clientX, event.clientY, index);
+                    onOpenProject(event, target);
+                  }}
+                >
+                  <span className="orbital-point-dot" aria-hidden="true" />
+                  <span className="orbital-point-number mono" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                </a>
+              </li>
+            );
+          })}
         </ol>
       </div>
       <a className="orbital-readout" href={`#project-panel-${activeProject.id}`} onClick={(event) => onOpenProject(event, activeIndex)}>

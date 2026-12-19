@@ -9,3 +9,7 @@ AWS EC2 and S3 marks come from [SVG Logos](https://github.com/gilbarbara/logos),
 spaCy and Framer marks come from [Simple Icons](https://github.com/simple-icons/simple-icons), retrieved through Iconify. The collection license is in SIMPLE-ICONS-LICENSE.md.
 
 Non-brand subject symbols are imported from [Lucide](https://lucide.dev/) through the lucide-react package. Its license is included in the installed dependency.
+
+The expanded skills list also uses Devicon's TypeScript, FastAPI, Streamlit, Playwright, Codex, Claude Code, Claude, NumPy, pandas, scikit-learn, Matplotlib, Jupyter, pytest, Visual Studio Code and Postman marks from the same pinned commit above. For brands without a separate plain variant, the original SVG supplies both treatments; CSS masks provide the monochrome view.
+
+Pydantic uses [Simple Icons](https://github.com/simple-icons/simple-icons/blob/develop/icons/pydantic.svg); the hover variant sets its fill to brand colour `#E92063`. Both variants are covered by the included Simple Icons collection license.

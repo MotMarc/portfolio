@@ -2,6 +2,14 @@
 
 A responsive portfolio built with React, TypeScript, and Vite. Its visual identity combines an animated orbital sphere, warm paper, forest green, copper accents, and serif typography. Includes local fonts, light and dark themes, keyboard-accessible navigation, and the owner's downloadable CV.
 
+## Deployment
+
+Live portfolio: [marc-adrian-mot.vercel.app](https://marc-adrian-mot.vercel.app/).
+
+[Open with full motion](https://marc-adrian-mot.vercel.app/?motion=full) to explicitly enable animations for this site, including on devices that request reduced motion.
+
+Vercel project `marc-adrian-mot` is connected to `MotMarc/portfolio`. Pushes to the production branch, `main`, trigger automatic builds and deployments. The build settings are versioned in `vercel.json`: `npm ci`, `npm run build`, and output directory `dist`.
+
 ## Development
 
 Requires Node.js 22.12+ (or a supported newer version).

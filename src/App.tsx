@@ -11,12 +11,14 @@ import usePageMotion from "./hooks/usePageMotion";
 import { profile } from "./content";
 import RevealText from "./components/RevealText";
 import MotionPreference from "./components/MotionPreference";
+import useProjectNavigation from "./hooks/useProjectNavigation";
 
 export default function App() {
   const activeChapter = usePageMotion();
+  const { selected, navigationRequest, openProject, selectProject } = useProjectNavigation();
   useEffect(() => {
     const sectionId = window.location.hash.slice(1);
-    if (!sectionId) return;
+    if (!sectionId || sectionId.startsWith("project-panel-")) return;
     const frame = requestAnimationFrame(() => {
       document
         .getElementById(sectionId)
@@ -34,8 +36,8 @@ export default function App() {
       <Header activeChapter={activeChapter} />
       <PageIndex activeChapter={activeChapter} />
       <main id="main" className="container">
-        <Hero />
-        <Work />
+        <Hero selectedProject={selected} onOpenProject={openProject} />
+        <Work selected={selected} onSelect={selectProject} navigationRequest={navigationRequest} />
         <About />
         <Education />
         <Skills />

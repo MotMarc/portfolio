@@ -1,8 +1,12 @@
 import Icon from "./Icon";
 import OrbitalSphere from "./OrbitalSphere";
 import { profile } from "../content";
+import type { OpenProject } from "../hooks/useProjectNavigation";
 
-export default function Hero() {
+export default function Hero({ selectedProject, onOpenProject }: {
+  selectedProject: number;
+  onOpenProject: OpenProject;
+}) {
   return (
     <section className="hero identity-hero" aria-labelledby="hero-heading">
       <div className="hero-sticky-stage">
@@ -48,7 +52,7 @@ export default function Hero() {
               </a>
             </div>
           </div>
-          <OrbitalSphere />
+          <OrbitalSphere selectedProject={selectedProject} onOpenProject={onOpenProject} />
         </div>
         <dl className="identity-details hero-enter">
           <div>

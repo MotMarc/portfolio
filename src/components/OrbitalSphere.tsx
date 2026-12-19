@@ -1,13 +1,28 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { isMotionReduced, subscribeToMotion } from "../motionPreference";
+import { projects } from "../projects";
+import type { OpenProject } from "../hooks/useProjectNavigation";
 
-export default function OrbitalSphere() {
+const sphereRadius = 34;
+
+export default function OrbitalSphere({ selectedProject, onOpenProject }: {
+  selectedProject: number;
+  onOpenProject: OpenProject;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const plotRef = useRef<HTMLDivElement>(null);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const activeIndex = previewIndex ?? selectedProject;
+  const activeProject = projects[activeIndex];
+  const activeX = 50 + activeProject.map.x * sphereRadius;
+  const activeY = 50 - activeProject.map.y * sphereRadius;
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const plot = plotRef.current;
     const context = canvas?.getContext("2d");
-    if (!canvas || !context) return;
+    if (!canvas || !context || !plot) return;
     const reduced = { matches: isMotionReduced() };
     let width = 0,
       height = 0,
@@ -21,9 +36,6 @@ export default function OrbitalSphere() {
       tiltY = 0;
     let progress = 0;
     let color = getComputedStyle(canvas).color;
-    let copper = getComputedStyle(document.documentElement)
-      .getPropertyValue("--copper")
-      .trim();
 
     const draw = (time: number) => {
       const delta = lastTime ? Math.min(time - lastTime, 40) : 16;
@@ -35,7 +47,7 @@ export default function OrbitalSphere() {
       const scrollTarget = Number(document.documentElement.style.getPropertyValue("--hero-progress")) || 0;
       progress += ((reduced.matches ? 0 : scrollTarget) - progress) * easing;
 
-      const radius = Math.min(width, height) * 0.39;
+      const radius = Math.min(width, height) * sphereRadius / 100;
       const cx = width / 2,
         cy = height / 2;
       const azimuth = angle + tiltX * 0.42 + progress * 0.95;
@@ -44,29 +56,6 @@ export default function OrbitalSphere() {
       context.clearRect(0, 0, width, height);
       context.strokeStyle = color;
       context.lineWidth = 1;
-      context.globalAlpha = 0.22;
-      context.setLineDash([2, 6]);
-      context.beginPath();
-      context.moveTo(cx - radius * 1.16, cy);
-      context.lineTo(cx + radius * 1.16, cy);
-      context.moveTo(cx, cy - radius * 1.16);
-      context.lineTo(cx, cy + radius * 1.16);
-      context.stroke();
-      context.setLineDash([]);
-      context.globalAlpha = 0.55;
-      for (const [x, y] of [
-        [cx - radius * 1.16, cy],
-        [cx + radius * 1.16, cy],
-        [cx, cy - radius * 1.16],
-        [cx, cy + radius * 1.16],
-      ]) {
-        context.beginPath();
-        context.moveTo(x - 5, y);
-        context.lineTo(x + 5, y);
-        context.moveTo(x, y - 5);
-        context.lineTo(x, y + 5);
-        context.stroke();
-      }
 
       const project = (t: number, ring: number) => {
         const orientation = (ring * Math.PI) / 8;
@@ -89,7 +78,7 @@ export default function OrbitalSphere() {
       };
 
       for (let ring = 0; ring < 8; ring++) {
-        context.globalAlpha = ring % 3 === 0 ? 0.34 : 0.8;
+        context.globalAlpha = ring % 3 === 0 ? 0.2 : 0.55;
         context.setLineDash(ring === 2 ? [2, 5] : []);
         context.beginPath();
         for (let step = 0; step <= 160; step++) {
@@ -101,13 +90,6 @@ export default function OrbitalSphere() {
       }
       context.setLineDash([]);
       context.globalAlpha = 1;
-      context.fillStyle = copper;
-      [1, 4, 6].forEach((ring, index) => {
-        const [x, y] = project(index * 2.1 + angle * 0.5, ring);
-        context.beginPath();
-        context.arc(x, y, Math.max(2.5, width / 120), 0, Math.PI * 2);
-        context.fill();
-      });
       if (!reduced.matches && visible && !document.hidden)
         frame = requestAnimationFrame(draw);
     };
@@ -127,7 +109,7 @@ export default function OrbitalSphere() {
     };
     const pointerMove = (event: PointerEvent) => {
       if (reduced.matches || event.pointerType === "touch") return;
-      const bounds = canvas.getBoundingClientRect();
+      const bounds = plot.getBoundingClientRect();
       pointerX = (event.clientX - bounds.left) / bounds.width - 0.5;
       pointerY = (event.clientY - bounds.top) / bounds.height - 0.5;
     };
@@ -141,9 +123,6 @@ export default function OrbitalSphere() {
     });
     const themeObserver = new MutationObserver(() => {
       color = getComputedStyle(canvas).color;
-      copper = getComputedStyle(document.documentElement)
-        .getPropertyValue("--copper")
-        .trim();
       restart();
     });
     resizeObserver.observe(canvas);
@@ -152,8 +131,8 @@ export default function OrbitalSphere() {
       attributes: true,
       attributeFilter: ["data-theme"],
     });
-    canvas.addEventListener("pointermove", pointerMove, { passive: true });
-    canvas.addEventListener("pointerleave", pointerLeave);
+    plot.addEventListener("pointermove", pointerMove, { passive: true });
+    plot.addEventListener("pointerleave", pointerLeave);
     document.addEventListener("visibilitychange", restart);
     const unsubscribeMotion = subscribeToMotion(() => {
       reduced.matches = isMotionReduced();
@@ -164,16 +143,66 @@ export default function OrbitalSphere() {
       resizeObserver.disconnect();
       viewObserver.disconnect();
       themeObserver.disconnect();
-      canvas.removeEventListener("pointermove", pointerMove);
-      canvas.removeEventListener("pointerleave", pointerLeave);
+      plot.removeEventListener("pointermove", pointerMove);
+      plot.removeEventListener("pointerleave", pointerLeave);
       document.removeEventListener("visibilitychange", restart);
       unsubscribeMotion();
     };
   }, []);
 
   return (
-    <div className="hero-orbit hero-enter" aria-hidden="true">
-      <canvas ref={canvasRef} />
-    </div>
+    <nav
+      className="hero-orbit hero-enter"
+      aria-label="Project map"
+      aria-describedby="project-map-description"
+      onPointerLeave={(event) => {
+        if (!event.currentTarget.contains(document.activeElement)) setPreviewIndex(null);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setPreviewIndex(null);
+      }}
+    >
+      <p id="project-map-description" className="visually-hidden">
+        Ten projects positioned by their focus. The horizontal axis runs from
+        software engineering to AI and automation; the vertical axis runs from
+        product and experience to cybersecurity. Each point opens its project.
+      </p>
+      <div className="orbital-plot" ref={plotRef}>
+        <svg className="orbital-axes" viewBox="0 0 100 100" aria-hidden="true">
+          <path className="orbital-axis-line" d="M5 50H95 M50 5V95" />
+          <path className="orbital-axis-ends" d="M4 50H6 M5 49V51 M94 50H96 M95 49V51 M49 5H51 M50 4V6 M49 95H51 M50 94V96" />
+          <path className="orbital-projection" d={`M50 ${activeY}H${activeX}V50`} />
+        </svg>
+        <canvas ref={canvasRef} aria-hidden="true" />
+        <div className="orbital-axis-label axis-top mono" aria-hidden="true">Cybersecurity</div>
+        <div className="orbital-axis-label axis-bottom mono" aria-hidden="true">Product & experience</div>
+        <div className="orbital-axis-label axis-left mono" aria-hidden="true">Software<br />engineering</div>
+        <div className="orbital-axis-label axis-right mono" aria-hidden="true">AI &<br />automation</div>
+        <ol className="orbital-points">
+          {projects.map((project, index) => (
+            <li key={project.id} style={{ left: `${50 + project.map.x * sphereRadius}%`, top: `${50 - project.map.y * sphereRadius}%` }}>
+              <a
+                className={`orbital-point${activeIndex === index ? " is-active" : ""}`}
+                href={`#project-panel-${project.id}`}
+                aria-label={`Open project ${String(index + 1).padStart(2, "0")}: ${project.title}. ${project.category}.`}
+                onPointerEnter={(event) => { if (event.pointerType !== "touch") setPreviewIndex(index); }}
+                onFocus={() => setPreviewIndex(index)}
+                onClick={(event) => onOpenProject(event, index)}
+              >
+                <span className="orbital-point-dot" aria-hidden="true" />
+                <span className="orbital-point-number mono" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <a className="orbital-readout" href={`#project-panel-${activeProject.id}`} onClick={(event) => onOpenProject(event, activeIndex)}>
+        <span className="orbital-readout-copy" key={activeProject.id}>
+          <span className="orbital-readout-title"><span className="mono">{String(activeIndex + 1).padStart(2, "0")} /</span> {activeProject.title}</span>
+          <span className="orbital-readout-category">{activeProject.category}</span>
+        </span>
+        <ArrowUpRight size={24} strokeWidth={1.4} aria-hidden="true" />
+      </a>
+    </nav>
   );
 }

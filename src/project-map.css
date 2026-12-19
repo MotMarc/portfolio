@@ -1,0 +1,145 @@
+/* Project coordinates stay anchored to the axes while the wireframe moves. */
+.hero-orbit {
+  aspect-ratio: auto;
+  isolation: isolate;
+}
+.orbital-plot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.orbital-plot canvas,
+.orbital-axes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.orbital-axes {
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1px;
+}
+.orbital-axes path { vector-effect: non-scaling-stroke; }
+.orbital-axis-line { stroke-dasharray: 2 5; opacity: 0.38; }
+.orbital-axis-ends { opacity: 0.8; }
+.orbital-projection { stroke: var(--copper); stroke-dasharray: 2 5; opacity: 0.4; }
+.orbital-axis-label {
+  position: absolute;
+  z-index: 1;
+  color: var(--accent);
+  font-size: clamp(9px, 0.8vw, 12px);
+  line-height: 1.5;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  background: var(--bg);
+  pointer-events: none;
+}
+.axis-top, .axis-bottom { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.axis-top { top: 0; }
+.axis-bottom { bottom: 0; }
+.axis-left, .axis-right { bottom: 52%; }
+.axis-left { left: 1%; }
+.axis-right { right: 1%; text-align: right; }
+.orbital-points { list-style: none; margin: 0; padding: 0; }
+.orbital-points li { position: absolute; z-index: 2; transform: translate(-50%, -50%); }
+.orbital-points li:has(.is-active), .orbital-points li:focus-within { z-index: 3; }
+.orbital-point {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--accent);
+  -webkit-tap-highlight-color: transparent;
+}
+.orbital-point::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--copper);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.65);
+  transition: opacity 200ms, transform 300ms var(--motion-ease);
+}
+.orbital-point-dot {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--copper);
+  box-sizing: content-box;
+  transition: transform 300ms var(--motion-ease);
+}
+.orbital-point-number {
+  position: absolute;
+  left: 30px;
+  bottom: 26px;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  padding-inline: 2px;
+  background: var(--bg);
+  pointer-events: none;
+}
+.orbital-point.is-active::before { opacity: 1; transform: scale(1); }
+.orbital-point.is-active .orbital-point-number { color: var(--copper); }
+.orbital-point:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.orbital-readout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 18px 5% 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 13px;
+  min-height: 82px;
+  color: var(--ink);
+}
+.orbital-readout-copy { display: grid; gap: 5px; animation: map-readout-enter 220ms var(--motion-ease) both; }
+.orbital-readout-title { font-size: clamp(16px, 1.45vw, 22px); font-weight: 500; line-height: 1.25; letter-spacing: -0.025em; }
+.orbital-readout-title .mono { font-size: 0.8em; font-weight: 400; color: var(--copper); margin-right: 4px; }
+.orbital-readout-category { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.orbital-readout > svg { flex-shrink: 0; color: var(--copper); transition: transform 250ms var(--motion-ease); }
+.orbital-readout:hover > svg { transform: translate(2px, -2px); }
+.work-browser { scroll-margin-top: calc(var(--header-height) + 24px); }
+@keyframes map-readout-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (min-width: 801px) {
+  .hero-orbit { max-width: min(100%, 60vh, 660px); }
+  .motion-enabled .hero-orbit {
+    transform: translate3d(calc(var(--hero-progress) * -3vw), calc(var(--hero-progress) * -20px), 0);
+  }
+  .motion-enabled .orbital-plot canvas {
+    transform: rotate(calc(var(--hero-progress) * -42deg)) scale(calc(1 + var(--hero-progress) * 0.48));
+  }
+  /* Reserve room for the readout inside a pinned laptop introduction. */
+  @media (max-height: 950px) { .hero-orbit { max-width: min(100%, 54vh); } }
+}
+@media (max-width: 1100px) {
+  .orbital-axis-label { font-size: 9px; letter-spacing: 0.025em; }
+  .orbital-point-number { font-size: 10px; }
+}
+@media (max-width: 800px) {
+  .hero-orbit { width: min(100%, 480px); }
+  .motion-enabled .hero-orbit { transform: none; }
+  .motion-enabled .orbital-plot canvas {
+    transform: rotate(calc(var(--hero-progress) * -38deg)) scale(calc(1 + var(--hero-progress) * 0.16));
+  }
+  .orbital-axis-label { font-size: 10px; }
+}
+@media (max-width: 500px) {
+  .hero-orbit { width: 100%; }
+  .orbital-axis-label { font-size: 9px; letter-spacing: 0; }
+  .orbital-readout { margin-top: 20px; min-height: 88px; }
+  .orbital-readout-title { font-size: 18px; }
+  .orbital-point { width: 40px; height: 40px; }
+  .orbital-point::before { inset: 7px; }
+  .orbital-point-number { left: 27px; bottom: 24px; }
+}
+:root[data-motion="reduced"] .orbital-plot canvas { transform: none !important; }
+@media print { .hero-orbit { display: none; } }

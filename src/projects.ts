@@ -13,6 +13,9 @@ export interface Project {
   description: string;
   technologies: string[];
   surface: string;
+  // Qualitative focus, not scores: x = software → AI; y = product → security.
+  // Both coordinates range from -1 to 1 within the sphere's projected disc.
+  map: { x: number; y: number };
   images: ProjectImage[];
 }
 
@@ -21,6 +24,7 @@ export interface Project {
 export const projects: Project[] = [
   {
     id: "gap",
+    map: { x: 0.25, y: 0.78 },
     title: "GAP",
     category: "Security & media provenance",
     description:
@@ -49,6 +53,7 @@ export const projects: Project[] = [
   },
   {
     id: "stride",
+    map: { x: -0.16, y: -0.87 },
     title: "Stride · Mind Over Matter",
     category: "Wellbeing & product design",
     description:
@@ -78,6 +83,7 @@ export const projects: Project[] = [
   },
   {
     id: "chief-of-staff",
+    map: { x: 0.75, y: -0.2 },
     title: "Chief of Staff",
     category: "AI & automation",
     description:
@@ -106,6 +112,7 @@ export const projects: Project[] = [
   },
   {
     id: "investor-mapping",
+    map: { x: 0.13, y: -0.25 },
     title: "Investor Mapping",
     category: "AI & financial research",
     description:
@@ -129,6 +136,7 @@ export const projects: Project[] = [
   },
   {
     id: "pi-review-agents",
+    map: { x: 0.43, y: -0.64 },
     title: "PI Review Agents",
     category: "AI & audience research",
     description:
@@ -152,6 +160,7 @@ export const projects: Project[] = [
   },
   {
     id: "tappedin",
+    map: { x: -0.39, y: -0.33 },
     title: "TappedIn",
     category: "Software & recruitment",
     description:
@@ -173,6 +182,7 @@ export const projects: Project[] = [
   },
   {
     id: "london-covid-19",
+    map: { x: -0.44, y: 0.23 },
     title: "London COVID-19",
     category: "Data visualisation",
     description:
@@ -196,6 +206,7 @@ export const projects: Project[] = [
   },
   {
     id: "world-of-zuul",
+    map: { x: -0.78, y: -0.1 },
     title: "World of Zuul",
     category: "Game development",
     description:
@@ -219,6 +230,7 @@ export const projects: Project[] = [
   },
   {
     id: "property-viewer",
+    map: { x: -0.62, y: -0.62 },
     title: "Property Viewer",
     category: "Desktop software",
     description:
@@ -242,6 +254,7 @@ export const projects: Project[] = [
   },
   {
     id: "board-games-ai",
+    map: { x: 0.7, y: 0.36 },
     title: "AI for non-deterministic board games",
     category: "Artificial intelligence",
     description:

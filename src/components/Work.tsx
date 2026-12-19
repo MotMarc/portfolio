@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { projects } from "../projects";
 import ProjectGallery from "./ProjectGallery";
@@ -21,14 +21,18 @@ export function SectionLabel({
   );
 }
 
-export default function Work() {
-  const [selected, setSelected] = useState(0);
+export default function Work({ selected, onSelect, navigationRequest }: {
+  selected: number;
+  onSelect: (index: number) => void;
+  navigationRequest: number;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const mobileToggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => setMobileOpen(false), [navigationRequest]);
 
   function chooseProject(index: number) {
-    setSelected(index);
+    onSelect(index);
     if (window.matchMedia("(max-width: 650px)").matches) {
       setMobileOpen(false);
       mobileToggle.current?.focus({ preventScroll: true });
@@ -57,7 +61,7 @@ export default function Work() {
         return;
     }
     event.preventDefault();
-    setSelected(next);
+    onSelect(next);
     tabs.current[next]?.focus({ preventScroll: true });
     tabs.current[next]?.scrollIntoView({
       block: "nearest",

@@ -2,9 +2,9 @@
 
 First project in the portfolio, followed by GAP and Stride. Title: **IBM · AI Agent Personalities**. Category: **IBM-proposed research project**. Status: **Ongoing**.
 
-Description: “An IBM-proposed research project investigating how distinct personality profiles influence AI agents’ behaviour, communication and interactions.”
+Description: “Dissertation project based on an IBM-proposed research topic, investigating how distinct personality profiles shape AI agents’ behaviour, communication and interactions. The research explores how personality influences the way agents interpret prompts, frame responses and engage with users or other agents. The aim is to better understand how these differences could inform the design of AI agents for different tasks and user needs.”
 
-The IBM proposal is emphasised in the title, project metadata and a prominent gallery heading reading “IBM — Proposed research project”. No sponsorship, employment, research findings or technology stack has been inferred. The proposal and ongoing status come from the owner.
+The IBM proposal is emphasised in the title, project metadata and a prominent gallery heading reading “IBM — Proposed research project”. No sponsorship, employment, research findings or technology stack has been inferred. The dissertation framing, proposal and ongoing status come from the owner; the expanded description explains the research focus without claiming a specific experimental method or completed findings.
 
 ## Illustration
 

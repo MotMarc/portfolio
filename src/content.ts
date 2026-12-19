@@ -26,7 +26,7 @@ export const education: Qualification[] = [
     institution: "King’s College London",
     level: "Undergraduate study",
     degree: "BSc Computer Science with Management",
-    classification: "First-Class Honours",
+    classification: "First-Class Honours (92.7%)",
     date: "Completed 2026",
   },
 ];

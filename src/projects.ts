@@ -33,7 +33,7 @@ export const projects: Project[] = [
     status: "Ongoing",
     proposedBy: "IBM",
     description:
-      "An IBM-proposed research project investigating how distinct personality profiles influence AI agents’ behaviour, communication and interactions.",
+      "Dissertation project based on an IBM-proposed research topic, investigating how distinct personality profiles shape AI agents’ behaviour, communication and interactions. The research explores how personality influences the way agents interpret prompts, frame responses and engage with users or other agents. The aim is to better understand how these differences could inform the design of AI agents for different tasks and user needs.",
     technologies: [],
     surface: "#e8f0fb",
     images: [

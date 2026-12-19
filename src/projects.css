@@ -75,6 +75,17 @@
   line-height: 1.35;
   letter-spacing: -0.025em;
 }
+.project-tab-status {
+  display: block;
+  margin-top: 4px;
+  color: var(--copper);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.project-status { color: var(--copper); }
 .project-tab-arrow {
   opacity: 0;
   color: var(--copper);
@@ -124,6 +135,39 @@
   background: var(--project-surface);
   color: #202f28;
   overflow: hidden;
+}
+.project-proposer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #12335520;
+  color: #123355;
+}
+.project-proposer-name {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.project-proposer-label {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.project-proposer-status {
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #0b4bbb;
+}
+@media (max-width: 650px) {
+  .project-proposer { padding: 15px 16px; gap: 12px; }
+  .project-proposer-name { font-size: 26px; }
+  .project-proposer-label { max-width: 22ch; font-size: 9px; }
+  .project-proposer-status { font-size: 9px; }
 }
 .project-preview {
   display: block;

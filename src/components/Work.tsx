@@ -94,13 +94,18 @@ export default function Work({ selected, onSelect, navigationRequest }: {
             className="project-mobile-toggle"
             aria-expanded={mobileOpen}
             aria-controls="project-index"
-            aria-label={`Choose project. Current project: ${projects[selected].title}`}
+            aria-label={`Choose project. Current project: ${projects[selected].title}${projects[selected].status ? `. ${projects[selected].status}` : ""}`}
             onClick={() => setMobileOpen((open) => !open)}
           >
             <span className="mono">
               {String(selected + 1).padStart(2, "0")}
             </span>
-            <span>{projects[selected].title}</span>
+            <span>
+              {projects[selected].title}
+              {projects[selected].status && (
+                <span className="project-tab-status mono">{projects[selected].status}</span>
+              )}
+            </span>
             <ChevronDown size={20} strokeWidth={1.5} aria-hidden="true" />
           </button>
           <ol
@@ -129,7 +134,12 @@ export default function Work({ selected, onSelect, navigationRequest }: {
                   <span className="mono project-tab-number" aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span className="project-tab-title">{project.title}</span>
+                  <span className="project-tab-title">
+                    {project.title}
+                    {project.status && (
+                      <span className="project-tab-status mono">{project.status}</span>
+                    )}
+                  </span>
                   <ArrowRight
                     aria-hidden="true"
                     className="project-tab-arrow"
@@ -157,7 +167,10 @@ export default function Work({ selected, onSelect, navigationRequest }: {
                   <ProjectGallery project={project} />
                   <div className="project-summary">
                     <div className="project-summary-meta mono">
-                      <span>{project.category}</span>
+                      <span>
+                        {project.category}
+                        {project.status && <span className="project-status"> · {project.status}</span>}
+                      </span>
                       <span className="project-counter">
                         {String(index + 1).padStart(2, "0")} / {projects.length}
                       </span>

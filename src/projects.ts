@@ -4,12 +4,15 @@ export interface ProjectImage {
   alt: string;
   presentation?: "screen" | "phone" | "contain" | "illustration";
   position?: string;
+  aspectRatio?: number;
 }
 
 export interface Project {
   id: string;
   title: string;
   category: string;
+  status?: "Ongoing";
+  proposedBy?: string;
   description: string;
   technologies: string[];
   surface: string;
@@ -19,9 +22,30 @@ export interface Project {
   images: ProjectImage[];
 }
 
-// Descriptions are grounded in the owner's CV and supplied screenshots.
+// Descriptions are grounded in the owner's brief, CV and supplied screenshots.
 // Originals are preserved; presentation crops are applied in CSS.
 export const projects: Project[] = [
+  {
+    id: "ai-agent-personalities",
+    map: { x: 0.45, y: 0.2 },
+    title: "IBM · AI Agent Personalities",
+    category: "IBM-proposed research project",
+    status: "Ongoing",
+    proposedBy: "IBM",
+    description:
+      "An IBM-proposed research project investigating how distinct personality profiles influence AI agents’ behaviour, communication and interactions.",
+    technologies: [],
+    surface: "#e8f0fb",
+    images: [
+      {
+        src: "/projects/ai-agent-personalities-illustration.webp",
+        caption: "Project illustration",
+        alt: "Concept illustration of the same prompt branching to analytical, collaborative and exploratory AI agents. Illustrative personality styles, not research findings.",
+        presentation: "illustration",
+        aspectRatio: 2,
+      },
+    ],
+  },
   {
     id: "gap",
     map: { x: 0.25, y: 0.78 },

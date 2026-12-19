@@ -205,7 +205,7 @@ export default function OrbitalSphere({ selectedProject, onOpenProject }: {
       }}
     >
       <p id="project-map-description" className="visually-hidden">
-        Ten projects attached to the rotating sphere. Their initial positions
+        {projects.length} projects attached to the rotating sphere. Their initial positions
         reflect their focus. The horizontal axis runs from
         software engineering to AI and automation; the vertical axis runs from
         product and experience to cybersecurity. Each point opens its project.
@@ -242,7 +242,7 @@ export default function OrbitalSphere({ selectedProject, onOpenProject }: {
                 <a
                   className={`orbital-point${activeIndex === index ? " is-active" : ""}`}
                   href={`#project-panel-${project.id}`}
-                  aria-label={`Open project ${String(index + 1).padStart(2, "0")}: ${project.title}. ${project.category}.`}
+                  aria-label={`Open project ${String(index + 1).padStart(2, "0")}: ${project.title}. ${project.category}.${project.status ? ` ${project.status}.` : ""}`}
                   onPointerEnter={(event) => {
                     if (event.pointerType !== "touch") {
                       setPreviewIndex(projectAtPointer(event.clientX, event.clientY, index));
@@ -281,7 +281,10 @@ export default function OrbitalSphere({ selectedProject, onOpenProject }: {
       <a className="orbital-readout" href={`#project-panel-${activeProject.id}`} onClick={(event) => onOpenProject(event, activeIndex)}>
         <span className="orbital-readout-copy" key={activeProject.id}>
           <span className="orbital-readout-title"><span className="mono">{String(activeIndex + 1).padStart(2, "0")} /</span> {activeProject.title}</span>
-          <span className="orbital-readout-category">{activeProject.category}</span>
+          <span className="orbital-readout-category">
+            {activeProject.category}
+            {activeProject.status && <span className="project-status"> · {activeProject.status}</span>}
+          </span>
         </span>
         <ArrowUpRight size={24} strokeWidth={1.4} aria-hidden="true" />
       </a>

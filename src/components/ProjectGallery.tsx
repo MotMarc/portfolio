@@ -40,9 +40,17 @@ export default function ProjectGallery({ project }: { project: Project }) {
         className="project-gallery"
         style={{ "--project-surface": project.surface } as CSSProperties}
       >
+        {project.proposedBy && (
+          <div className="project-proposer">
+            <span className="project-proposer-name">{project.proposedBy}</span>
+            <span className="project-proposer-label mono">Proposed research project</span>
+            {project.status && <span className="project-proposer-status mono">{project.status}</span>}
+          </div>
+        )}
         <button
           type="button"
           className={`project-preview project-preview--${image.presentation ?? "screen"}`}
+          style={image.aspectRatio ? { aspectRatio: image.aspectRatio } : undefined}
           onClick={() => setExpanded(true)}
           aria-label={`Enlarge ${project.title}: ${image.caption}`}
         >

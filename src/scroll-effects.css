@@ -1,0 +1,213 @@
+/* Native, reversible scroll timelines. No wheel interception or scroll timers. */
+:root {
+  --hero-progress: 0;
+  --header-height: 84px;
+}
+.hero-enter { animation-fill-mode: backwards; }
+.section {
+  --section-entry: 1;
+  --section-progress: 0.5;
+}
+.identity-hero {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  padding: 0;
+  overflow: clip;
+}
+.hero-sticky-stage {
+  padding-top: 50px;
+  padding-inline: max(var(--gutter), calc((100vw - 1440px) / 2));
+}
+@media (min-width: 801px) {
+  .hero-sticky-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100svh - var(--header-height));
+    padding-block: clamp(24px, 4.5vh, 50px) 24px;
+  }
+  .hero-pinned .identity-hero {
+    height: calc(var(--hero-stage-height) + var(--hero-hold));
+  }
+  .hero-pinned .hero-sticky-stage {
+    position: sticky;
+    top: var(--header-height);
+  }
+  .motion-enabled .identity-copy {
+    transform: translate3d(0, calc(var(--hero-progress) * -72px), 0)
+      scale(calc(1 - var(--hero-progress) * 0.075));
+    transform-origin: left top;
+  }
+  .motion-enabled .identity-hero .name-line:first-child {
+    transform: translateX(calc(var(--hero-progress) * -44px));
+  }
+  .motion-enabled .identity-hero .name-surname {
+    transform: translateX(calc(var(--hero-progress) * 110px));
+  }
+  .motion-enabled .identity-title,
+  .motion-enabled .identity-description,
+  .motion-enabled .identity-availability,
+  .motion-enabled .identity-actions {
+    opacity: calc(1 - var(--hero-progress) * 0.72);
+    transform: translateY(calc(var(--hero-progress) * -18px));
+  }
+  .motion-enabled .hero-orbit {
+    transform: translate3d(calc(var(--hero-progress) * -7vw), calc(var(--hero-progress) * -20px), 0)
+      rotate(calc(var(--hero-progress) * -42deg))
+      scale(calc(1 + var(--hero-progress) * 0.48));
+    transform-origin: center;
+  }
+  .motion-enabled .identity-details {
+    opacity: calc(1 - var(--hero-progress) * 0.6);
+    transform: translateY(calc(var(--hero-progress) * 18px));
+  }
+}
+/* Keep the entire pinned composition readable on laptop screens. */
+@media (min-width: 801px) and (max-height: 950px) {
+  .hero-sticky-stage { padding-block: 22px 18px; }
+  .identity-hero h1 { font-size: clamp(55px, 6.2vw, 94px); }
+  .identity-hero h1 .name-surname { font-size: clamp(90px, 9vw, 138px); }
+  .identity-title { margin-top: 16px; }
+  .identity-description { margin-top: 22px; font-size: 16px; }
+  .identity-availability { margin-top: 18px; }
+  .identity-actions { margin-top: 22px; }
+  .identity-details { margin-top: 28px; padding-block: 18px; }
+  .hero-orbit { max-width: min(100%, 61vh); }
+}
+@media (min-width: 801px) and (max-height: 760px) {
+  .identity-details { margin-top: 18px; }
+  .identity-description, .identity-actions { margin-top: 18px; }
+}
+.motion-enabled .perspective-section {
+  clip-path: inset(0 calc((1 - var(--section-entry)) * 10vw) round calc((1 - var(--section-entry)) * 70px));
+}
+.motion-enabled .about-monogram {
+  transform: translate3d(calc((var(--section-progress) - 0.5) * 460px), calc((0.5 - var(--section-progress)) * 200px), 0)
+    rotate(calc((var(--section-progress) - 0.5) * 28deg));
+}
+.skills-anchor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--copper);
+  transform: scaleY(var(--section-progress));
+  transform-origin: top;
+}
+[data-reveal] {
+  --reveal-progress: 1;
+  --reveal-x: 0px;
+  --reveal-y: 110px;
+  --reveal-shrink: 0.06;
+}
+.motion-enabled [data-reveal].reveal-ready {
+  opacity: clamp(0, calc(var(--reveal-progress) * 1.6), 1);
+  translate: calc((1 - var(--reveal-progress)) * var(--reveal-x)) calc((1 - var(--reveal-progress)) * var(--reveal-y));
+  scale: calc(1 - (1 - var(--reveal-progress)) * var(--reveal-shrink));
+  transition: none;
+}
+.section-label { --reveal-y: 36px; --reveal-shrink: 0; }
+.motion-enabled .section-label .section-rule {
+  transform: scaleX(var(--reveal-progress));
+  transition: none;
+}
+.word-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.06em 0.06em 0.17em 0.015em;
+  margin: -0.06em -0.06em -0.17em -0.015em;
+}
+.word-reveal {
+  display: inline-block;
+  transform-origin: 0 100%;
+}
+.motion-enabled [data-reveal="heading"].reveal-ready {
+  opacity: 1;
+  translate: none;
+  scale: none;
+}
+.motion-enabled .word-reveal {
+  --word-progress: clamp(0, calc(var(--reveal-progress) * 1.7 - min(var(--word-index), 6) * 0.11), 1);
+  transform: translate3d(0, calc((1 - var(--word-progress)) * 120%), 0)
+    rotate(calc((1 - var(--word-progress)) * 9deg));
+  transition: none;
+}
+.motion-enabled .work-browser.reveal-ready {
+  --reveal-y: 140px;
+  --reveal-shrink: 0.08;
+  transform-origin: center top;
+}
+.motion-enabled .project-panels {
+  transform: perspective(1400px) rotateX(calc((1 - var(--reveal-progress, 1)) * 8deg));
+  transform-origin: center top;
+}
+.about-copy, .contact-details {
+  --reveal-x: min(100px, calc(var(--gutter) - 8px));
+  --reveal-y: 70px;
+}
+.interest { --reveal-y: 120px; }
+.interest:nth-child(2) { --reveal-y: 170px; }
+.interest:nth-child(3) { --reveal-y: 220px; }
+.education-entry { --reveal-x: max(-85px, calc(8px - var(--gutter))); --reveal-y: 80px; --reveal-shrink: 0; }
+.education-entry:nth-child(2) { --reveal-x: min(85px, calc(var(--gutter) - 8px)); }
+.skill-category { --reveal-x: 0px; --reveal-y: 46px; --reveal-shrink: 0; }
+.motion-enabled .skills-layout .skill-item {
+  --item-progress: clamp(0, calc(var(--reveal-progress) * 1.8 - min(var(--item-index), 10) * 0.065), 1);
+  opacity: clamp(0, calc(var(--item-progress) * 1.5), 1);
+  translate: 0 calc((1 - var(--item-progress)) * 70px);
+  rotate: calc((1 - var(--item-progress)) * -18deg);
+  scale: calc(0.5 + var(--item-progress) * 0.5);
+  transition: none;
+}
+/* Focus never leaves an interactive control faded, clipped or displaced. */
+.motion-enabled [data-reveal]:focus-within,
+.motion-enabled [data-reveal]:focus-within .word-reveal,
+.motion-enabled [data-reveal]:focus-within .project-panels,
+.motion-enabled [data-reveal]:focus-within .skill-item,
+.motion-enabled .identity-copy:focus-within,
+.motion-enabled .identity-copy:focus-within > *,
+.motion-enabled .identity-actions:focus-within {
+  opacity: 1 !important;
+  translate: none !important;
+  scale: none !important;
+  rotate: none !important;
+  transform: none !important;
+}
+.motion-enabled .perspective-section:focus-within { clip-path: none; }
+@media (max-width: 800px) {
+  .hero-sticky-stage { padding-top: 36px; }
+  .motion-enabled .identity-copy { transform: translateY(calc(var(--hero-progress) * -38px)); }
+  .motion-enabled .identity-hero .name-line:first-child { transform: translateX(calc(var(--hero-progress) * -16px)); }
+  .motion-enabled .identity-hero .name-surname { transform: translateX(calc(var(--hero-progress) * 34px)); }
+  .motion-enabled .hero-orbit {
+    transform: rotate(calc(var(--hero-progress) * -38deg)) scale(calc(1 + var(--hero-progress) * 0.16));
+  }
+  .motion-enabled .perspective-section {
+    clip-path: inset(0 calc((1 - var(--section-entry)) * 24px) round calc((1 - var(--section-entry)) * 38px));
+  }
+  [data-reveal] { --reveal-y: 75px; }
+  .about-copy, .contact-details { --reveal-x: 20px; }
+  .education-entry { --reveal-x: -20px; }
+  .education-entry:nth-child(2) { --reveal-x: 20px; }
+  .motion-enabled .work-browser.reveal-ready { --reveal-y: 90px; --reveal-shrink: 0.04; }
+  .interest, .interest:nth-child(2), .interest:nth-child(3) { --reveal-y: 90px; }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .identity-hero { height: auto !important; }
+  .hero-sticky-stage { position: static !important; min-height: 0; }
+  .identity-copy, .identity-hero .name-line, .identity-title,
+  .identity-description, .identity-availability, .identity-actions,
+  .hero-orbit, .identity-details, .about-monogram,
+  .word-reveal, .project-panels, .section-rule {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  [data-reveal], .skill-item {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    rotate: none !important;
+    transition: none !important;
+  }
+  .perspective-section { clip-path: none !important; }
+}

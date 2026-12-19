@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f3ed" />
+    <meta
+      name="description"
+      content="Marc-Adrian Mot — Software Engineer. AI, automation and cybersecurity. MSci Computer Science at King's College London, graduating June 2027."
+    />
+    <meta property="og:title" content="Marc-Adrian Mot — Software Engineer" />
+    <meta
+      property="og:description"
+      content="Software engineering, AI & automation, and cybersecurity. MSci Computer Science at King's College London."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      href="/fonts/dm-sans-700.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <title>Marc-Adrian Mot — Software Engineer</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("mam-theme");
+        document.documentElement.dataset.theme =
+          savedTheme === "dark" ? "dark" : "light";
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

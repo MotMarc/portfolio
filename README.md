@@ -1,0 +1,39 @@
+# Marc-Adrian Mot — portfolio
+
+A responsive portfolio built with React, TypeScript, and Vite. Its visual identity combines an animated orbital sphere, warm paper, forest green, copper accents, and serif typography. Includes local fonts, light and dark themes, keyboard-accessible navigation, and the owner's downloadable CV.
+
+## Development
+
+Requires Node.js 22.12+ (or a supported newer version).
+
+```sh
+npm install
+npm run dev
+```
+
+```sh
+npm run build
+npm run preview
+```
+
+The production output is `dist/` and can be hosted on any static website host.
+
+## Content
+
+Edit `src/content.ts` for contact links and education. The ten projects are in `src/projects.ts`, including short descriptions, categories, confirmed technologies and image captions. The project browser uses a numbered list on desktop and an expandable list on mobile. Arrow keys, Home and End navigate the project tabs. Each gallery has selectable thumbnails and a full-size viewer with keyboard navigation, Escape dismissal and original-image links.
+
+The 21 supplied screenshots are served unchanged from `public/projects/`. `src/projects.css` applies per-image focal crops, desktop frames and portrait phone frames. AI for non-deterministic board games uses an explicitly labelled project illustration because no screenshot was supplied. No live-demo or repository links have been invented. Project and gallery transitions respect reduced-motion preferences.
+
+Edit `src/skills.ts` for the categorized skills list. Skills are owner-supplied or supported by the supplied CV, including SQL and PostgreSQL. Names appear on hover, keyboard focus, or touch; Escape and clicking outside dismiss them. Brand logos are served locally from `public/logos/`, with source attribution and licenses included there. Conceptual and management skills use Lucide symbols.
+
+The original CV is served unchanged from `public/documents/Marc_Adrian_Mot_CV.pdf`. Its path is configured in `src/content.ts`, with view links in the header, introduction, and About section, and a download link in Contact.
+
+Page composition is in `src/App.tsx`, with introduction and About copy in `src/components/Hero.tsx` and `src/components/About.tsx`. Base design tokens and responsive styles are in `src/styles.css`; scroll transitions are in `src/motion.css`, and the hero and expanded About layouts are in `src/identity.css`. `src/hooks/usePageMotion.ts` handles section reveals, active navigation, and reading progress.
+
+`src/scroll-effects.css` defines continuous, reversible scroll choreography. The desktop introduction stays pinned for approximately one viewport of scrolling while the name separates into layers and the sphere enlarges, rotates and unfolds into curves. Pinning is enabled only when the entire introduction fits the viewport; phones and short windows keep normal document flow.
+
+Section headings reveal word by word, the project browser rises and opens into position, the dark About panel expands to full width, education entries slide in, and skill logos cascade into place. These effects follow the current scroll position in both directions, rather than playing a timed entrance. `RevealText.tsx` supplies the word masks. The motion hook caches layout coordinates, remeasures after fonts or layout changes, and updates CSS variables in a scroll-scheduled animation frame. The last section finishes revealing before the end of the page. Keyboard focus immediately restores interactive content to its complete appearance.
+
+`src/components/OrbitalSphere.tsx` draws the wireframe sphere with copper orbiting points. It shares the introduction's scroll progress and responds to the pointer. Its animation pauses offscreen and in background tabs. Reduced-motion preferences remove pinning, parallax and reveal effects, leaving all content immediately visible. Scrolling remains native; no wheel or touch events are intercepted.
+
+Fonts: DM Sans and IBM Plex Mono, distributed under the SIL Open Font License. Fonts are served locally; there are no analytics, external font requests, or contact-form services.

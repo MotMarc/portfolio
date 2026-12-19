@@ -10,6 +10,7 @@ import PageIndex from "./components/PageIndex";
 import usePageMotion from "./hooks/usePageMotion";
 import { profile } from "./content";
 import RevealText from "./components/RevealText";
+import MotionPreference from "./components/MotionPreference";
 
 export default function App() {
   const activeChapter = usePageMotion();
@@ -54,12 +55,12 @@ export default function App() {
                 conversation.
               </p>
             </div>
-            <div className="contact-details" data-reveal>
-              <a href={`mailto:${profile.email}`} className="email-link">
+            <div className="contact-details">
+              <a href={`mailto:${profile.email}`} className="email-link" data-reveal>
                 {profile.email}
                 <Icon name="arrow" />
               </a>
-              <div className="social-links">
+              <div className="social-links" data-reveal>
                 <a
                   className="text-link"
                   href={profile.github}
@@ -79,6 +80,7 @@ export default function App() {
               </div>
               <a
                 className="cv-download"
+                data-reveal
                 href={profile.cv}
                 download="Marc_Adrian_Mot_CV.pdf"
               >
@@ -101,9 +103,12 @@ export default function App() {
           MAM<span>.</span>
         </a>
         <p>© {new Date().getFullYear()} Marc-Adrian Mot</p>
-        <a className="back-to-top mono" href="#top">
-          Back to top <Icon name="up" />
-        </a>
+        <div className="footer-actions">
+          <MotionPreference />
+          <a className="back-to-top mono" href="#top">
+            Back to top <Icon name="up" />
+          </a>
+        </div>
       </footer>
     </>
   );

@@ -781,29 +781,7 @@ h1 .name-surname {
     font-size: 14px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  h1 {
-    transform: none;
-  }
-  .hero-enter,
-  .name-line > span,
-  .orbital-sphere {
-    animation: none;
-  }
-  [data-reveal],
-  .skill-item,
-  .section-rule {
-    transition: none !important;
-  }
-  [data-reveal].reveal-ready:not(.is-visible),
-  .skill-category.reveal-ready:not(.is-visible) .skill-item {
-    opacity: 1 !important;
-    translate: none !important;
-  }
-}
+
 @media print {
   .site-header,
   .page-index,

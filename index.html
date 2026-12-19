@@ -31,6 +31,27 @@
       } catch {
         document.documentElement.dataset.theme = "light";
       }
+      // An explicit site preference can opt into motion without changing the OS.
+      // Consume preview links once so later choices survive a refresh.
+      const previewUrl = new URL(window.location.href);
+      const requestedMotion = previewUrl.searchParams.get("motion");
+      const validMotion = (value) => ["system", "full", "reduced"].includes(value);
+      let motionPreference = "system";
+      try {
+        const savedMotion = localStorage.getItem("mam-motion");
+        if (validMotion(savedMotion)) motionPreference = savedMotion;
+      } catch {}
+      if (validMotion(requestedMotion)) {
+        motionPreference = requestedMotion;
+        try { localStorage.setItem("mam-motion", motionPreference); } catch {}
+        previewUrl.searchParams.delete("motion");
+        history.replaceState(history.state, "", previewUrl.pathname + previewUrl.search + previewUrl.hash);
+      }
+      document.documentElement.dataset.motionPreference = motionPreference;
+      document.documentElement.dataset.motion =
+        motionPreference === "reduced" ||
+        (motionPreference === "system" && matchMedia("(prefers-reduced-motion: reduce)").matches)
+          ? "reduced" : "full";
     </script>
   </head>
   <body>

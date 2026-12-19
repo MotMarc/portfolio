@@ -1,0 +1,114 @@
+/* One resolved preference controls CSS, scroll timelines and the canvas. */
+:root[data-motion="reduced"] {
+  scroll-behavior: auto;
+}
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-motion="reduced"] .identity-hero {
+  height: auto !important;
+}
+:root[data-motion="reduced"] .hero-sticky-stage {
+  position: static !important;
+  min-height: 0;
+}
+:root[data-motion="reduced"] .identity-copy,
+:root[data-motion="reduced"] .identity-hero .name-line,
+:root[data-motion="reduced"] .identity-title,
+:root[data-motion="reduced"] .identity-description,
+:root[data-motion="reduced"] .identity-availability,
+:root[data-motion="reduced"] .identity-actions,
+:root[data-motion="reduced"] .hero-orbit,
+:root[data-motion="reduced"] .identity-details,
+:root[data-motion="reduced"] .about-monogram,
+:root[data-motion="reduced"] .word-reveal,
+:root[data-motion="reduced"] .project-panels,
+:root[data-motion="reduced"] .section-rule,
+:root[data-motion="reduced"] .education-institution,
+:root[data-motion="reduced"] .education-qualification,
+:root[data-motion="reduced"] .skills-intro,
+:root[data-motion="reduced"] .skills-anchor::before,
+:root[data-motion="reduced"] .project-preview:hover .project-preview-viewport,
+:root[data-motion="reduced"] .project-thumbnail:hover {
+  transform: none !important;
+  opacity: 1 !important;
+}
+:root[data-motion="reduced"] [data-reveal],
+:root[data-motion="reduced"] .skill-item {
+  opacity: 1 !important;
+  translate: none !important;
+  scale: none !important;
+  rotate: none !important;
+  transform: none !important;
+}
+:root[data-motion="reduced"] .perspective-section {
+  clip-path: none !important;
+}
+/* Respect the OS before the early preference script runs. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) { scroll-behavior: auto; }
+  :root:not([data-motion="full"]) *,
+  :root:not([data-motion="full"]) *::before,
+  :root:not([data-motion="full"]) *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.motion-preference {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.motion-select {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+.motion-select select {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 12px 21px 12px 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+.motion-select svg {
+  position: absolute;
+  right: 2px;
+  pointer-events: none;
+  color: var(--accent);
+}
+.motion-select select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+@media (max-width: 800px) {
+  .site-footer { flex-wrap: wrap; }
+  .footer-actions { gap: 24px; }
+}
+@media (max-width: 700px) {
+  .footer-actions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .site-footer { padding-bottom: 18px; }
+}
+@media print {
+  .motion-preference { display: none; }
+}

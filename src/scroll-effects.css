@@ -152,7 +152,8 @@
 .education-entry:nth-child(2) { --reveal-x: min(85px, calc(var(--gutter) - 8px)); }
 .skill-category { --reveal-x: 0px; --reveal-y: 46px; --reveal-shrink: 0; }
 .motion-enabled .skills-layout .skill-item {
-  --item-progress: clamp(0, calc(var(--reveal-progress) * 1.8 - min(var(--item-index), 10) * 0.065), 1);
+  --item-delay: calc(min(var(--item-index), 10) * 0.035);
+  --item-progress: clamp(0, calc((var(--reveal-progress) - var(--item-delay)) / (1 - var(--item-delay))), 1);
   opacity: clamp(0, calc(var(--item-progress) * 1.5), 1);
   translate: 0 calc((1 - var(--item-progress)) * 70px);
   rotate: calc((1 - var(--item-progress)) * -18deg);
@@ -192,7 +193,7 @@
   .motion-enabled .work-browser.reveal-ready { --reveal-y: 90px; --reveal-shrink: 0.04; }
   .interest, .interest:nth-child(2), .interest:nth-child(3) { --reveal-y: 90px; }
 }
-@media (prefers-reduced-motion: reduce), print {
+@media print {
   .identity-hero { height: auto !important; }
   .hero-sticky-stage { position: static !important; min-height: 0; }
   .identity-copy, .identity-hero .name-line, .identity-title,
@@ -210,4 +211,69 @@
     transition: none !important;
   }
   .perspective-section { clip-path: none !important; }
+}
+
+/* Keep depth moving while each chapter is being read, beyond its entrance. */
+.motion-enabled .perspective-section h2 {
+  transform: translateY(calc((0.5 - var(--section-progress)) * 130px));
+}
+.motion-enabled .perspective-section .about-copy {
+  transform: translateY(calc((var(--section-progress) - 0.5) * 80px));
+}
+.motion-enabled .education-section > h2 {
+  transform: translateX(calc((var(--section-progress) - 0.5) * 70px));
+}
+.motion-enabled .education-institution {
+  transform: translateY(calc((0.5 - var(--section-progress)) * 60px));
+}
+.motion-enabled .education-qualification {
+  transform: translateY(calc((var(--section-progress) - 0.5) * 45px));
+}
+.motion-enabled .skills-intro {
+  transform: translateY(calc((0.5 - var(--section-progress)) * 54px));
+}
+.motion-enabled .skills-anchor::before {
+  transform: rotate(calc(var(--section-progress) * 180deg));
+}
+.motion-enabled #contact-heading {
+  transform: translateX(calc((1 - var(--section-entry)) * -70px))
+    scale(calc(0.88 + var(--section-entry) * 0.12));
+  transform-origin: left center;
+}
+.contact-details .email-link,
+.contact-details .social-links,
+.contact-details .cv-download {
+  --reveal-x: 0px;
+  --reveal-shrink: 0;
+}
+.contact-details .email-link { --reveal-y: 80px; }
+.contact-details .social-links { --reveal-y: 110px; }
+.contact-details .cv-download { --reveal-y: 140px; }
+@media (max-width: 800px) {
+  .motion-enabled .perspective-section h2 {
+    transform: translateY(calc((0.5 - var(--section-progress)) * 64px));
+  }
+  .motion-enabled .perspective-section .about-copy {
+    transform: translateY(calc((var(--section-progress) - 0.5) * 36px));
+  }
+  .motion-enabled .education-section > h2 {
+    transform: translateX(calc((var(--section-progress) - 0.5) * 32px));
+  }
+  .motion-enabled .education-institution {
+    transform: translateY(calc((0.5 - var(--section-progress)) * 28px));
+  }
+  .motion-enabled .education-qualification {
+    transform: translateY(calc((var(--section-progress) - 0.5) * 20px));
+  }
+  .motion-enabled .skills-intro { transform: none; }
+  .motion-enabled #contact-heading {
+    transform: translateX(calc((1 - var(--section-entry)) * -20px));
+  }
+}
+@media print {
+  .perspective-section h2, .about-copy, .education-section > h2,
+  .education-institution, .education-qualification, .skills-intro,
+  .skills-anchor::before, #contact-heading {
+    transform: none !important;
+  }
 }

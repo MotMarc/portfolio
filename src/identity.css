@@ -477,12 +477,7 @@
     margin-top: 24px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .identity-copy,
-  .hero-orbit {
-    transform: none;
-  }
-}
+
 @media print {
   .hero-orbit,
   .about-monogram {

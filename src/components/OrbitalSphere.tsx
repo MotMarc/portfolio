@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isMotionReduced, subscribeToMotion } from "../motionPreference";
 
 export default function OrbitalSphere() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -7,7 +8,7 @@ export default function OrbitalSphere() {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = { matches: isMotionReduced() };
     let width = 0,
       height = 0,
       frame = 0,
@@ -154,7 +155,10 @@ export default function OrbitalSphere() {
     canvas.addEventListener("pointermove", pointerMove, { passive: true });
     canvas.addEventListener("pointerleave", pointerLeave);
     document.addEventListener("visibilitychange", restart);
-    reduced.addEventListener("change", restart);
+    const unsubscribeMotion = subscribeToMotion(() => {
+      reduced.matches = isMotionReduced();
+      restart();
+    });
     return () => {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
@@ -163,7 +167,7 @@ export default function OrbitalSphere() {
       canvas.removeEventListener("pointermove", pointerMove);
       canvas.removeEventListener("pointerleave", pointerLeave);
       document.removeEventListener("visibilitychange", restart);
-      reduced.removeEventListener("change", restart);
+      unsubscribeMotion();
     };
   }, []);
 

@@ -665,25 +665,7 @@
     margin-right: auto;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .project-panel-content,
-  .project-preview img,
-  .project-lightbox[open] {
-    animation: none;
-  }
-  .project-tab,
-  .project-tab::before,
-  .project-tab-arrow,
-  .project-mobile-toggle svg,
-  .project-preview-viewport,
-  .project-thumbnail {
-    transition: none;
-  }
-  .project-preview:hover .project-preview-viewport,
-  .project-thumbnail:hover {
-    transform: none;
-  }
-}
+
 @media print {
   .project-index,
   .project-gallery-bar,

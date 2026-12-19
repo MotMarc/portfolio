@@ -6,6 +6,7 @@ import "./motion.css";
 import "./identity.css";
 import "./scroll-effects.css";
 import "./projects.css";
+import "./motion-preference.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from "react";
+import { isMotionReduced, subscribeToMotion } from "../motionPreference";
 
 export const chapters = [
   { id: "work", label: "Selected work", number: "01" },
@@ -27,7 +28,7 @@ export default function usePageMotion() {
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = { matches: isMotionReduced() };
     const sections = chapters
       .map(({ id }) => document.getElementById(id))
       .filter((section): section is HTMLElement => Boolean(section));
@@ -87,7 +88,8 @@ export default function usePageMotion() {
 
       let nextChapter = "top";
       for (const { element, top, height } of sectionMetrics) {
-        const entry = reduced.matches ? 1 : clamp((y + viewport - top) / (viewport * 0.78));
+        const entryDistance = Math.max(1, Math.min(viewport * 0.78, availableScroll - (top - viewport) - 24));
+        const entry = reduced.matches ? 1 : clamp((y + viewport - top) / entryDistance);
         const progress = reduced.matches ? 0.5 : clamp((y + viewport - top) / (viewport + height));
         element.style.setProperty("--section-entry", entry.toFixed(4));
         element.style.setProperty("--section-progress", progress.toFixed(4));
@@ -119,6 +121,7 @@ export default function usePageMotion() {
       schedule();
     };
     const configureMotion = () => {
+      reduced.matches = isMotionReduced();
       root.classList.toggle("motion-enabled", !reduced.matches);
       reveals.forEach((element) => element.classList.add("reveal-ready", "is-visible"));
       remeasure();
@@ -135,7 +138,7 @@ export default function usePageMotion() {
     window.addEventListener("resize", remeasure);
     document.addEventListener("focusin", schedule);
     document.addEventListener("focusout", schedule);
-    reduced.addEventListener("change", configureMotion);
+    const unsubscribeMotion = subscribeToMotion(configureMotion);
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
@@ -144,7 +147,7 @@ export default function usePageMotion() {
       window.removeEventListener("resize", remeasure);
       document.removeEventListener("focusin", schedule);
       document.removeEventListener("focusout", schedule);
-      reduced.removeEventListener("change", configureMotion);
+      unsubscribeMotion();
       root.classList.remove("motion-enabled", "hero-pinned");
     };
   }, []);
